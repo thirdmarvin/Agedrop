@@ -1,0 +1,3114 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgeDrop — Keep Your Buddy Alive. Drop Your Exercise Age.</title>
+  <meta name="description" content="Keep your buddy alive. Drop your exercise age. Crush unlimited daily quests, unlock your AgeDrop badge, and share to TikTok, Instagram, and Facebook." />
+  <style>
+    /* =========================================
+       DESIGN TOKENS & DYNAMIC STATE THEME
+    ========================================= */
+    :root {
+      --bg-dark: #070b14;
+      --bg-glow: #12203a;
+      --card: rgba(17, 25, 42, 0.84);
+      --card-solid: #0f172a;
+      --surface: rgba(255, 255, 255, 0.055);
+      --surface-hover: rgba(255, 255, 255, 0.095);
+      --border: rgba(255, 255, 255, 0.11);
+      --text: #f3f6fc;
+      --muted: #9eb0c9;
+      --nav-bg: rgba(12, 18, 32, 0.94);
+      --modal-bg: #0f172a;
+      --accent: #00e6a8;
+      --accent-ink: #041310;
+      --accent-soft: rgba(0, 230, 168, 0.14);
+      --glow: rgba(0, 230, 168, 0.34);
+      --danger: #ff5c77;
+      --danger-soft: rgba(255, 92, 119, 0.14);
+      --gold: #f59e0b;
+      --gold-soft: rgba(245, 158, 11, 0.16);
+      --beat: 1.2s;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.32);
+      --font: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    }
+
+    html[data-theme="light"] {
+      --bg-dark: #f7f9fc;
+      --bg-glow: #e6f9f2;
+      --card: rgba(255, 255, 255, 0.96);
+      --card-solid: #ffffff;
+      --surface: #f1f5f9;
+      --surface-hover: #e2e8f0;
+      --border: rgba(15, 23, 42, 0.09);
+      --text: #0f172a;
+      --muted: #475569;
+      --nav-bg: rgba(255, 255, 255, 0.96);
+      --modal-bg: #ffffff;
+      --accent: #059669;
+      --accent-ink: #ffffff;
+      --accent-soft: rgba(5, 150, 105, 0.11);
+      --glow: rgba(5, 150, 105, 0.24);
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      min-height: 100%;
+      background-color: var(--bg-dark);
+      background-image:
+        radial-gradient(circle at 50% -8%, var(--bg-glow) 0%, transparent 55%),
+        radial-gradient(circle at 85% 20%, var(--accent-soft) 0%, transparent 42%);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 15px;
+      line-height: 1.45;
+      overflow-x: hidden;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      padding: 14px 12px 108px;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    [role="switch"]:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* =========================================
+       CARDS & TOPBAR
+    ========================================= */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 16px;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: var(--shadow);
+      transition: border-color 0.35s ease, box-shadow 0.35s ease, background 0.3s ease;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 20px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .brand-text { display: flex; flex-direction: column; line-height: 1.1; }
+    .brand h1 { font-size: 1.06rem; font-weight: 900; letter-spacing: 0.7px; margin: 0; }
+    .brand-tag { font-size: 0.66rem; font-weight: 700; color: var(--muted); letter-spacing: 0.2px; margin-top: 2px; }
+
+    .brand-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent);
+      flex-shrink: 0;
+      transition: background 0.4s ease, box-shadow 0.4s ease;
+      animation: dotPulse var(--beat) ease-in-out infinite;
+    }
+
+    @keyframes dotPulse {
+      0%, 100% { transform: scale(0.92); opacity: 0.8; }
+      50% { transform: scale(1.18); opacity: 1; }
+    }
+
+    .topbar-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+    .age-stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 4px 6px 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .stepper-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 800;
+      font-size: 0.95rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .stepper-btn:hover { background: var(--surface-hover); }
+    .stepper-btn:active { transform: scale(0.92); }
+
+    .age-stepper input {
+      width: 36px;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      text-align: center;
+      font-weight: 800;
+      font-size: 0.92rem;
+      outline: none;
+      -moz-appearance: textfield;
+    }
+
+    .age-stepper input::-webkit-outer-spin-button,
+    .age-stepper input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 800;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .icon-btn:hover { background: var(--surface-hover); }
+
+    /* =========================================
+       CHALLENGE DUEL BANNER (VIRAL LOOP)
+    ========================================= */
+    .duel-banner {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      padding: 14px 16px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, var(--accent-soft), var(--gold-soft));
+      border: 1px solid var(--accent);
+    }
+
+    .duel-banner.active { display: flex; }
+    .duel-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .duel-title { font-size: 0.88rem; font-weight: 900; color: var(--text); }
+    .duel-vs-grid { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; text-align: center; }
+    .duel-box { background: var(--card-solid); border: 1px solid var(--border); border-radius: 14px; padding: 9px 8px; }
+    .duel-name { font-size: 0.74rem; font-weight: 700; color: var(--muted); }
+    .duel-gap { font-size: 1.05rem; font-weight: 900; color: var(--accent); margin-top: 2px; }
+    .duel-sub { font-size: 0.72rem; color: var(--muted); }
+    .duel-verdict { font-size: 0.8rem; font-weight: 800; text-align: center; color: var(--text); }
+
+    /* =========================================
+       WELCOME BANNER & VIRAL IDENTITY STRIP
+    ========================================= */
+    .welcome-banner {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 13px 15px;
+      border-radius: 18px;
+      background: var(--accent-soft);
+      border: 1px solid var(--border);
+      font-size: 0.84rem;
+      line-height: 1.45;
+    }
+
+    .welcome-banner strong { display: block; font-size: 0.88rem; margin-bottom: 2px; color: var(--text); }
+    .welcome-banner span { color: var(--muted); }
+
+    .welcome-dismiss {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 1.1rem;
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 8px;
+      line-height: 1;
+    }
+
+    .welcome-dismiss:hover { background: var(--surface); color: var(--text); }
+
+    .identity-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+      padding: 9px 12px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      text-align: left;
+    }
+
+    .pet-tag { display: flex; align-items: center; gap: 7px; font-size: 0.82rem; font-weight: 800; color: var(--text); }
+
+    .pet-edit-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 0.78rem;
+      padding: 2px 5px;
+      border-radius: 6px;
+    }
+
+    .pet-edit-btn:hover { background: var(--surface-hover); color: var(--text); }
+
+    .rank-chip {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* =========================================
+       UNLIMITED OVERDRIVE QUESTS (ADDICTIVE LOOP)
+    ========================================= */
+    .overdrive-card {
+      border-color: rgba(245, 158, 11, 0.38);
+      background: linear-gradient(180deg, rgba(245, 158, 11, 0.08), var(--card) 42%);
+    }
+
+    .combo-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--gold-soft);
+      color: var(--gold);
+      border: 1px solid rgba(245, 158, 11, 0.42);
+      font-size: 0.75rem;
+      font-weight: 900;
+    }
+
+    .quest-deck {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-bottom: 12px;
+    }
+
+    .quest-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 13px;
+      border-radius: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      transition: transform 0.15s ease, border-color 0.2s ease;
+    }
+
+    .quest-card:hover { border-color: var(--accent); }
+
+    .quest-info { min-width: 0; flex: 1; }
+    .quest-title { font-size: 0.92rem; font-weight: 800; color: var(--text); }
+    .quest-meta {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+      margin-top: 3px;
+      font-size: 0.75rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .quest-cat {
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .quest-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .quest-done-btn {
+      min-height: 38px;
+      padding: 7px 12px;
+      border-radius: 12px;
+      border: none;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-weight: 900;
+      font-size: 0.8rem;
+      cursor: pointer;
+      font-family: inherit;
+      transition: transform 0.1s ease;
+    }
+
+    .quest-done-btn:active { transform: scale(0.94); }
+
+    .custom-task-form {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 12px;
+      border-radius: 15px;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      margin-bottom: 12px;
+    }
+
+    .custom-form-row {
+      display: flex;
+      gap: 7px;
+    }
+
+    .custom-form-row input {
+      flex: 1;
+      min-height: 40px;
+      background: var(--card-solid);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 8px 11px;
+      color: var(--text);
+      font-size: 0.88rem;
+      font-weight: 600;
+      font-family: inherit;
+    }
+
+    .custom-form-row select {
+      min-height: 40px;
+      background: var(--card-solid);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 6px 8px;
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 700;
+      font-family: inherit;
+    }
+
+    .completed-feed {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .completed-chip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 11px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      border: 1px solid var(--border);
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .completed-chip-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .tiny-btn {
+      border: 1px solid var(--border);
+      background: var(--card-solid);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .tiny-btn:hover { background: var(--surface-hover); }
+
+    /* =========================================
+       SOCIAL PLATFORM BUTTONS (FB / IG / TIKTOK)
+    ========================================= */
+    .social-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .social-btn {
+      border: none;
+      border-radius: 14px;
+      padding: 11px 8px;
+      min-height: 46px;
+      font-weight: 800;
+      font-size: 0.8rem;
+      cursor: pointer;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      color: #ffffff;
+      transition: transform 0.12s ease, filter 0.2s ease;
+    }
+
+    .social-btn:hover { filter: brightness(1.08); }
+    .social-btn:active { transform: scale(0.96); }
+
+    .social-btn svg {
+      width: 16px;
+      height: 16px;
+      fill: currentColor;
+      flex-shrink: 0;
+    }
+
+    .social-tiktok {
+      background: linear-gradient(135deg, #111827, #000000);
+      border: 1px solid rgba(37, 244, 238, 0.55);
+      box-shadow: 0 4px 14px rgba(254, 44, 85, 0.22);
+    }
+
+    .social-instagram {
+      background: linear-gradient(135deg, #f58529, #dd2a7b 55%, #8134af);
+      box-shadow: 0 4px 14px rgba(221, 42, 123, 0.28);
+    }
+
+    .social-facebook {
+      background: linear-gradient(135deg, #1877f2, #0d5bd9);
+      box-shadow: 0 4px 14px rgba(24, 119, 242, 0.28);
+    }
+
+    /* =========================================
+       COACH CARD & VIRAL CTA BAR
+    ========================================= */
+    .coach-card { display: flex; flex-direction: column; gap: 10px; }
+    .coach-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+
+    .heat-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-family: inherit;
+    }
+
+    .heat-chip.active { background: var(--gold-soft); border-color: rgba(245, 158, 11, 0.45); color: var(--gold); }
+
+    .coach-body {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 12px 13px;
+    }
+
+    .coach-icon { font-size: 1.35rem; line-height: 1; margin-top: 2px; flex-shrink: 0; }
+    .coach-title { font-size: 0.9rem; font-weight: 800; color: var(--text); }
+    .coach-desc { font-size: 0.8rem; color: var(--muted); margin-top: 3px; line-height: 1.4; }
+
+    .viral-cta-card {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: linear-gradient(135deg, var(--accent-soft), rgba(56, 189, 248, 0.1));
+      border: 1px solid var(--accent);
+    }
+
+    .viral-cta-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .viral-cta-text strong { display: block; font-size: 0.92rem; color: var(--text); }
+    .viral-cta-text span { font-size: 0.78rem; color: var(--muted); }
+
+    /* =========================================
+       TAB VIEWS
+    ========================================= */
+    .tab-view { display: none; flex-direction: column; gap: 14px; animation: fadeSlide 0.24s ease; }
+    .tab-view.active { display: flex; }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* =========================================
+       STATUS PILL, SPEECH BUBBLE & MASCOT STAGE
+    ========================================= */
+    .stage { text-align: center; position: relative; overflow: hidden; padding: 16px; }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      color: var(--accent-ink);
+      background: var(--accent);
+      box-shadow: 0 0 18px var(--glow);
+      transition: background 0.4s ease, box-shadow 0.4s ease;
+    }
+
+    .mascot-bubble {
+      display: inline-block;
+      margin: 10px auto 0;
+      padding: 7px 14px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text);
+      max-width: 94%;
+    }
+
+    .mascot-stage {
+      width: 180px;
+      height: 170px;
+      margin: 4px auto 4px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .mascot-stage.compact { width: 132px; height: 128px; margin: 0 auto 6px; }
+
+    .aura {
+      position: absolute;
+      width: 154px;
+      height: 154px;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--glow) 0%, transparent 72%);
+      animation: auraPulse var(--beat) ease-in-out infinite;
+      transition: background 0.5s ease;
+      pointer-events: none;
+    }
+
+    .mascot-stage.compact .aura { width: 118px; height: 118px; }
+
+    @keyframes auraPulse {
+      0%, 100% { transform: scale(0.92); opacity: 0.55; }
+      50% { transform: scale(1.1); opacity: 0.98; }
+    }
+
+    .mascot-svg {
+      width: 156px;
+      height: 156px;
+      position: relative;
+      z-index: 2;
+      overflow: visible;
+      transition: filter 0.5s ease, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+      filter: drop-shadow(0 12px 20px var(--glow));
+    }
+
+    .mascot-stage.compact .mascot-svg { width: 118px; height: 118px; }
+
+    .state-thriving .mascot-svg { animation: bounceHappy 2s ease-in-out infinite; }
+    .state-steady .mascot-svg { animation: swayCalm 3.2s ease-in-out infinite; }
+    .state-tired .mascot-svg { animation: droopTired 3.8s ease-in-out infinite; filter: saturate(0.75) drop-shadow(0 8px 14px var(--glow)); }
+    .state-critical .mascot-svg { animation: shiverCritical 2.4s ease-in-out infinite; filter: grayscale(0.35) brightness(0.88) drop-shadow(0 6px 14px var(--glow)); }
+
+    @keyframes bounceHappy {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-7px) scale(1.03); }
+    }
+    @keyframes swayCalm {
+      0%, 100% { transform: translateY(0) rotate(-1.5deg); }
+      50% { transform: translateY(-3px) rotate(1.5deg); }
+    }
+    @keyframes droopTired {
+      0%, 100% { transform: translateY(5px) rotate(3deg) scale(0.98); }
+      50% { transform: translateY(8px) rotate(4.5deg) scale(0.97); }
+    }
+    @keyframes shiverCritical {
+      0%, 100% { transform: translateY(10px) rotate(-5deg) scale(0.94); }
+      50% { transform: translateY(12px) rotate(-7deg) scale(0.92); }
+    }
+
+    .revive-pop { animation: popJoy 0.55s cubic-bezier(0.175, 0.885, 0.32, 1.275) !important; }
+    @keyframes popJoy {
+      0% { transform: scale(0.9); }
+      45% { transform: translateY(-14px) scale(1.13); }
+      100% { transform: translateY(0) scale(1); }
+    }
+
+    .state-thriving .arm-right { transform-origin: 130px 104px; animation: waveArm 1.1s ease-in-out infinite; }
+    @keyframes waveArm {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(-26deg); }
+    }
+
+    .sparkles { animation: floatSparkles 2.8s ease-in-out infinite; transition: opacity 0.4s ease; }
+    @keyframes floatSparkles {
+      0%, 100% { transform: translateY(0); opacity: 0.95; }
+      50% { transform: translateY(-6px); opacity: 0.55; }
+    }
+
+    .eyes-open { transform-origin: 96px 80px; animation: blinkEyes 4.6s infinite; }
+    @keyframes blinkEyes {
+      0%, 92%, 100% { transform: scaleY(1); }
+      95% { transform: scaleY(0.12); }
+    }
+
+    .heart-core { transform-origin: 96px 124px; animation: heartBeat var(--beat) ease-in-out infinite; }
+    @keyframes heartBeat {
+      0%, 100% { transform: scale(1); }
+      25% { transform: scale(1.14); }
+      45% { transform: scale(1); }
+    }
+
+    .confetti-layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 5; }
+
+    .confetti-dot {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      opacity: 0;
+      animation: confettiFly 1s ease-out forwards;
+    }
+
+    @keyframes confettiFly {
+      0% { transform: translate(0, 0) rotate(0deg) scale(0.5); opacity: 1; }
+      100% { transform: translate(var(--tx), var(--ty)) rotate(var(--rot)) scale(1); opacity: 0; }
+    }
+
+    /* =========================================
+       BATTERY BAR, METRICS & 7-DAY STRIP
+    ========================================= */
+    .battery-wrap { margin: 4px 0 12px; text-align: left; }
+
+    .battery-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.4px;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+    }
+
+    .battery-bg {
+      height: 12px;
+      width: 100%;
+      background: var(--surface);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .battery-fill {
+      height: 100%;
+      width: 80%;
+      border-radius: 999px;
+      background: var(--accent);
+      box-shadow: 0 0 14px var(--glow);
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1), background 0.4s ease;
+    }
+
+    .metrics-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
+
+    .metric-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 11px 6px;
+      text-align: center;
+      color: inherit;
+      font-family: inherit;
+      transition: background 0.2s ease, transform 0.12s ease;
+    }
+
+    button.metric-box { cursor: pointer; }
+    button.metric-box:hover { background: var(--surface-hover); }
+    button.metric-box:active { transform: scale(0.97); }
+    .metric-val { font-size: 1.32rem; font-weight: 800; color: var(--accent); transition: color 0.4s ease; line-height: 1.2; }
+    .metric-lbl { font-size: 0.75rem; color: var(--muted); margin-top: 3px; font-weight: 600; }
+
+    .week-strip {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .week-day { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 0.72rem; color: var(--muted); font-weight: 700; }
+
+    .week-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: var(--muted);
+      transition: all 0.25s ease;
+    }
+
+    .week-day.filled .week-dot { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+    .week-day.today .week-dot { box-shadow: 0 0 0 2px var(--accent); }
+
+    .freeze-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 10px;
+      padding: 8px 11px;
+      border-radius: 12px;
+      background: var(--surface);
+      font-size: 0.76rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    /* =========================================
+       DAILY FUEL TASKS
+    ========================================= */
+    .section-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .section-title { font-size: 0.8rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.65px; color: var(--muted); }
+    .section-count { font-size: 0.8rem; font-weight: 800; color: var(--accent); }
+    .task-list { display: flex; flex-direction: column; gap: 9px; }
+    .task-row { display: flex; align-items: stretch; gap: 7px; }
+
+    .task-item {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 13px;
+      border-radius: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: left;
+      color: var(--text);
+      font-family: inherit;
+      min-height: 58px;
+    }
+
+    .task-item:hover { background: var(--surface-hover); }
+    .task-item:active { transform: scale(0.988); }
+    .task-item.done { background: var(--accent-soft); border-color: var(--accent); }
+    .task-left { display: flex; align-items: center; gap: 11px; min-width: 0; }
+
+    .task-check {
+      width: 26px;
+      height: 26px;
+      min-width: 26px;
+      border-radius: 9px;
+      border: 2px solid var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent-ink);
+      font-weight: 900;
+      font-size: 0.9rem;
+      transition: all 0.2s ease;
+    }
+
+    .task-item.done .task-check { background: var(--accent); border-color: var(--accent); }
+    .task-name { font-size: 0.94rem; font-weight: 700; color: var(--text); }
+    .task-sub { font-size: 0.78rem; color: var(--muted); margin-top: 2px; line-height: 1.35; }
+    .task-pts { font-size: 0.78rem; font-weight: 800; color: var(--muted); white-space: nowrap; flex-shrink: 0; }
+    .task-item.done .task-pts { color: var(--accent); }
+
+    .swap-btn {
+      width: 40px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 0.92rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s ease, color 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .swap-btn:hover { background: var(--surface-hover); color: var(--text); }
+
+    /* =========================================
+       BUTTONS & COLLAPSIBLE DEMO PANEL
+    ========================================= */
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+
+    .btn {
+      border: none;
+      border-radius: 14px;
+      padding: 12px 14px;
+      min-height: 44px;
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.2s ease, background 0.25s ease;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--accent); color: var(--accent-ink); box-shadow: 0 6px 18px var(--glow); }
+    .btn-danger { background: var(--danger-soft); color: var(--danger); border: 1px solid rgba(255, 92, 119, 0.35); }
+    .btn-ghost { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+    .btn-ghost:hover { background: var(--surface-hover); }
+    .btn-sm { min-height: 36px; padding: 6px 11px; font-size: 0.78rem; border-radius: 11px; }
+
+    details.demo-drawer { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 12px 14px; }
+
+    details.demo-drawer summary {
+      cursor: pointer;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--muted);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    details.demo-drawer summary::-webkit-details-marker { display: none; }
+    .demo-drawer-body { margin-top: 12px; display: flex; flex-direction: column; gap: 9px; }
+    .state-pills-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+
+    /* =========================================
+       TAB 2: BENCHMARKS CALCULATOR
+    ========================================= */
+    .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; text-align: center; margin-bottom: 12px; }
+    .gauge-box { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .gauge-svg { width: 118px; height: 118px; transform: rotate(-90deg); }
+    .gauge-track { fill: none; stroke: var(--surface-hover); stroke-width: 10; }
+    .gauge-prog { fill: none; stroke-width: 10; stroke-linecap: round; transition: stroke-dashoffset 0.6s ease, stroke 0.4s ease; }
+
+    .gauge-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .gauge-num { font-size: 1.75rem; font-weight: 800; }
+    .gauge-sub { font-size: 0.72rem; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; }
+
+    .delta-pill {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent);
+    }
+
+    .archetype-pill-row { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin: 8px 0 12px; }
+    .mini-tag { padding: 4px 10px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); font-size: 0.75rem; font-weight: 700; color: var(--text); }
+    .traj-bar { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 12px; margin-bottom: 12px; }
+    .traj-row { margin-top: 8px; }
+    .traj-lbl { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+    .traj-track { height: 8px; background: var(--surface-hover); border-radius: 999px; overflow: hidden; }
+    .traj-fill { height: 100%; border-radius: 999px; transition: width 0.5s ease; }
+
+    .pillar-list { display: flex; flex-direction: column; gap: 9px; }
+    .pillar-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 0.82rem; }
+    .pillar-name { width: 106px; font-weight: 700; color: var(--text); }
+    .pillar-track { flex: 1; height: 8px; background: var(--surface-hover); border-radius: 999px; overflow: hidden; }
+    .pillar-fill { height: 100%; background: var(--accent); border-radius: 999px; transition: width 0.5s ease, background 0.4s ease; }
+    .pillar-val { width: 42px; text-align: right; font-weight: 800; color: var(--accent); }
+
+    .preset-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .preset-label { font-size: 0.78rem; font-weight: 700; color: var(--muted); }
+    .preset-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+    .bench-cards { display: flex; flex-direction: column; gap: 11px; }
+
+    .bench-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .bench-item-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .bench-item-title { font-size: 0.88rem; font-weight: 800; color: var(--text); }
+    .bench-target { font-size: 0.75rem; font-weight: 700; color: var(--accent); margin-top: 2px; }
+    .bench-hint { font-size: 0.76rem; color: var(--muted); line-height: 1.38; }
+    .bench-input-row { display: flex; align-items: center; gap: 8px; }
+
+    .bench-input-row input,
+    .bench-input-row select {
+      flex: 1;
+      min-height: 42px;
+      background: var(--card-solid);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 8px 11px;
+      color: var(--text);
+      font-size: 0.92rem;
+      font-weight: 700;
+      outline: none;
+      font-family: inherit;
+    }
+
+    .bench-input-row select option { background: var(--card-solid); color: var(--text); }
+    .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-size: 0.76rem; font-weight: 700; color: var(--muted); }
+
+    .field input,
+    .field select {
+      width: 100%;
+      min-height: 42px;
+      background: var(--card-solid);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 8px 10px;
+      color: var(--text);
+      font-size: 0.9rem;
+      font-weight: 700;
+      outline: none;
+      font-family: inherit;
+    }
+
+    /* =========================================
+       TAB 3: VIRAL SHARE & BADGES STUDIO
+    ========================================= */
+    .badge-showcase { text-align: center; padding: 18px 14px; }
+
+    .archetype-banner {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.8rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .shield-wrap {
+      width: 224px;
+      height: 230px;
+      margin: 2px auto 12px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 14px 28px var(--glow));
+      transition: filter 0.4s ease;
+    }
+
+    .format-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--surface);
+      padding: 4px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+
+    .format-tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .format-tab.active { background: var(--accent); color: var(--accent-ink); }
+    .share-stack { display: flex; flex-direction: column; gap: 9px; }
+
+    .emoji-preview {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.76rem;
+      line-height: 1.5;
+      text-align: left;
+      white-space: pre-wrap;
+      color: var(--text);
+      margin-bottom: 10px;
+    }
+
+    .achievements-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin-top: 10px; }
+
+    .mini-badge {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 12px 6px;
+      text-align: center;
+      opacity: 0.56;
+      filter: grayscale(0.75);
+      transition: all 0.25s ease;
+      cursor: pointer;
+      color: var(--text);
+      font-family: inherit;
+    }
+
+    .mini-badge:hover { opacity: 0.85; }
+    .mini-badge.unlocked { opacity: 1; filter: none; border-color: var(--accent); background: var(--accent-soft); }
+    .mini-badge-icon { font-size: 1.45rem; margin-bottom: 5px; }
+    .mini-badge-name { font-size: 0.76rem; font-weight: 800; }
+    .mini-badge-status { font-size: 0.7rem; font-weight: 700; margin-top: 3px; color: var(--muted); }
+    .mini-badge.unlocked .mini-badge-status { color: var(--accent); }
+
+    /* =========================================
+       TAB 4: PROFILE & SETTINGS
+    ========================================= */
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .setting-row:last-child { border-bottom: none; }
+    .setting-title { font-size: 0.92rem; font-weight: 700; }
+    .setting-sub { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+
+    .inline-text-input {
+      width: 132px;
+      min-height: 38px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 10px;
+      color: var(--text);
+      font-size: 0.86rem;
+      font-weight: 700;
+      text-align: right;
+      font-family: inherit;
+    }
+
+    .toggle {
+      width: 52px;
+      height: 30px;
+      border-radius: 999px;
+      background: var(--surface-hover);
+      border: 1px solid var(--border);
+      position: relative;
+      cursor: pointer;
+      transition: background 0.25s ease;
+      flex-shrink: 0;
+    }
+
+    .toggle.on { background: var(--accent); border-color: var(--accent); }
+
+    .toggle::after {
+      content: "";
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+      top: 3px;
+      left: 3px;
+      transition: transform 0.22s ease;
+    }
+
+    .toggle.on::after { transform: translateX(22px); }
+
+    /* =========================================
+       BOTTOM NAVIGATION BAR
+    ========================================= */
+    .bottom-nav {
+      position: fixed;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 24px);
+      max-width: 416px;
+      background: var(--nav-bg);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px;
+      z-index: 50;
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.35);
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 8px 4px;
+      border-radius: 15px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: color 0.2s ease, background 0.2s ease;
+      font-family: inherit;
+      min-height: 48px;
+    }
+
+    .nav-btn svg {
+      width: 20px;
+      height: 20px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .nav-btn.active { color: var(--accent); background: var(--accent-soft); }
+
+    /* =========================================
+       MODAL SHEET (GUIDED TESTS & HELP)
+    ========================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 7, 16, 0.72);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+      z-index: 90;
+    }
+
+    .modal-backdrop.open { display: flex; animation: fadeIn 0.2s ease; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 430px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--modal-bg);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .modal-title { font-size: 1.05rem; font-weight: 800; }
+
+    .big-readout {
+      text-align: center;
+      font-size: 2.9rem;
+      font-weight: 900;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+      padding: 8px 0;
+    }
+
+    .tap-pad {
+      width: 100%;
+      min-height: 92px;
+      border-radius: 18px;
+      border: 2px dashed var(--accent);
+      background: var(--accent-soft);
+      color: var(--text);
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+      transition: transform 0.08s ease;
+    }
+
+    .tap-pad:active { transform: scale(0.97); }
+    .check-chip-list { display: flex; flex-direction: column; gap: 8px; }
+
+    .check-chip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 13px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .check-chip.selected { background: var(--danger-soft); border-color: var(--danger); color: var(--danger); }
+
+    /* =========================================
+       FOLLOW-ALONG ANIMATED EXERCISE DEMOS
+    ========================================= */
+    .demo-btn {
+      min-width: 38px;
+      height: 38px;
+      padding: 0 9px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--accent);
+      font-size: 0.76rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-family: inherit;
+      flex-shrink: 0;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .demo-btn:hover { background: var(--accent-soft); }
+    .demo-btn:active { transform: scale(0.94); }
+
+    .task-row .demo-btn {
+      height: auto;
+      border-radius: 14px;
+      width: 40px;
+      padding: 0;
+      font-size: 0.88rem;
+    }
+
+    .bench-btn-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .demo-stage {
+      background:
+        radial-gradient(circle at 50% 42%, var(--accent-soft), transparent 68%),
+        linear-gradient(180deg, var(--surface) 0%, var(--card-solid) 100%);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 12px 12px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .demo-stage-top {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .demo-phase-pill {
+      font-size: 0.72rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: #061018;
+      background: var(--accent);
+      padding: 4px 11px;
+      border-radius: 999px;
+      box-shadow: 0 4px 12px var(--glow);
+      transition: transform 0.15s ease;
+    }
+
+    .demo-phase-pill.pop { transform: scale(1.09); }
+
+    .demo-rep-pill {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--text);
+      background: var(--card-solid);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .demo-canvas-wrap {
+      width: 100%;
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 182px;
+    }
+
+    .demo-svg {
+      width: 100%;
+      max-width: 310px;
+      height: 182px;
+      overflow: visible;
+    }
+
+    .demo-svg .fig-limb-back {
+      stroke: var(--muted);
+      stroke-width: 7.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+      opacity: 0.55;
+    }
+
+    .demo-svg .fig-torso {
+      stroke: var(--text);
+      stroke-width: 9.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+    }
+
+    .demo-svg .fig-limb-front {
+      stroke: var(--accent);
+      stroke-width: 7.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+    }
+
+    .demo-svg .fig-stroke {
+      stroke: var(--text);
+      stroke-width: 7.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+    }
+
+    .demo-svg .fig-head {
+      fill: var(--card-solid);
+      stroke: var(--text);
+      stroke-width: 3.5;
+    }
+
+    .demo-svg .fig-head-band {
+      stroke: var(--accent);
+      stroke-width: 3.5;
+      stroke-linecap: round;
+      fill: none;
+    }
+
+    .demo-svg .fig-joint {
+      fill: var(--card-solid);
+      stroke: var(--accent);
+      stroke-width: 2.2;
+    }
+
+    .demo-svg .fig-anchor {
+      fill: var(--accent);
+      opacity: 0.9;
+    }
+
+    .demo-svg .fig-prop {
+      stroke: var(--muted);
+      stroke-width: 3.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+      opacity: 0.72;
+    }
+
+    .demo-svg .fig-prop-fill {
+      fill: var(--surface);
+      stroke: var(--muted);
+      stroke-width: 2.5;
+      opacity: 0.85;
+    }
+
+    .demo-svg .fig-guide {
+      stroke: var(--accent);
+      stroke-width: 2;
+      stroke-dasharray: 5 5;
+      fill: none;
+      opacity: 0.65;
+    }
+
+    .demo-svg .fig-label {
+      fill: var(--accent);
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+    }
+
+    .demo-svg .fig-muted-label {
+      fill: var(--muted);
+      font-size: 9px;
+      font-weight: 700;
+    }
+
+    .demo-buddy-coach {
+      position: absolute;
+      right: 4px;
+      bottom: 2px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 3px;
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .demo-buddy-msg {
+      background: var(--card-solid);
+      border: 1px solid var(--accent);
+      color: var(--text);
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 10px 10px 2px 10px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+      max-width: 138px;
+      text-align: right;
+      line-height: 1.25;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    .demo-buddy-mini {
+      width: 44px;
+      height: 44px;
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .demo-buddy-mini .mascot-svg {
+      width: 44px;
+      height: 44px;
+      filter: drop-shadow(0 4px 8px var(--glow));
+    }
+
+    .demo-buddy-mini.hop { transform: translateY(-7px) scale(1.1); }
+
+    .demo-controls-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding-top: 4px;
+      border-top: 1px solid var(--border);
+    }
+
+    .demo-pill-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .demo-chip-btn {
+      border: 1px solid var(--border);
+      background: var(--card-solid);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 4px 9px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s ease;
+    }
+
+    .demo-chip-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .demo-muscles {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .demo-muscle-tag {
+      font-size: 0.71rem;
+      font-weight: 800;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .demo-cue-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .demo-cue {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 11px;
+      line-height: 1.38;
+    }
+
+    .demo-mod {
+      font-size: 0.78rem;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 11px;
+      font-weight: 700;
+      line-height: 1.38;
+    }
+
+    .demo-timer-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .demo-timer-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .demo-timer-num {
+      font-size: 1.45rem;
+      font-weight: 900;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .demo-timer-track {
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--border);
+      overflow: hidden;
+    }
+
+    .demo-timer-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--glow);
+      transition: width 0.35s linear;
+    }
+
+    .toast {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-90px);
+      background: var(--card-solid);
+      border: 1px solid var(--accent);
+      color: var(--text);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 120;
+      pointer-events: none;
+      max-width: 92vw;
+      text-align: center;
+    }
+
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    .footnote {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.45;
+      padding: 0 6px;
+    }
+
+    .guide-step {
+      display: flex;
+      gap: 11px;
+      align-items: flex-start;
+      padding: 11px 12px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.84rem;
+    }
+
+    .guide-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-weight: 900;
+      font-size: 0.82rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* =========================================
+       CUTE AVATAR SPLASH PRELOADER
+    ========================================= */
+    .splash-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 220;
+      background-color: var(--bg-dark);
+      background-image:
+        radial-gradient(circle at 50% 34%, var(--glow) 0%, transparent 56%),
+        radial-gradient(circle at 50% 0%, var(--accent-soft) 0%, transparent 55%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      transition: opacity 0.45s ease, transform 0.45s ease, visibility 0.45s ease;
+    }
+
+    .splash-screen.hidden {
+      opacity: 0;
+      transform: scale(1.03);
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .splash-avatar-wrap {
+      width: 176px;
+      height: 176px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+
+    .splash-avatar-wrap .mascot-svg {
+      width: 158px;
+      height: 158px;
+      animation: bounceHappy 1.35s ease-in-out infinite;
+    }
+
+    .splash-title {
+      font-size: 1.75rem;
+      font-weight: 900;
+      letter-spacing: 1px;
+      color: var(--text);
+    }
+
+    .splash-sub {
+      font-size: 0.88rem;
+      color: var(--muted);
+      font-weight: 600;
+      margin-top: 4px;
+      max-width: 290px;
+    }
+
+    .splash-bar {
+      width: 210px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--border);
+      overflow: hidden;
+      margin-top: 18px;
+    }
+
+    .splash-fill {
+      height: 100%;
+      width: 12%;
+      border-radius: 999px;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--glow);
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .splash-status {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--accent);
+      margin-top: 8px;
+      letter-spacing: 0.3px;
+    }
+
+    /* =========================================
+       AUTH & 2-STEP ONBOARDING OVERLAY
+    ========================================= */
+    .auth-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 160;
+      background-color: var(--bg-dark);
+      background-image:
+        radial-gradient(circle at 50% -10%, var(--accent-soft) 0%, transparent 55%),
+        radial-gradient(circle at 90% 90%, var(--accent-soft) 0%, transparent 45%);
+      overflow-y: auto;
+      display: none;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 20px 14px 36px;
+    }
+
+    .auth-overlay.open {
+      display: flex;
+      animation: fadeSlide 0.3s ease;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--card-solid);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 22px 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin: auto 0;
+    }
+
+    .auth-hero {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .auth-mini-avatar {
+      width: 108px;
+      height: 108px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .auth-mini-avatar .mascot-svg {
+      width: 102px;
+      height: 102px;
+      animation: bounceHappy 2s ease-in-out infinite;
+    }
+
+    .auth-color-dots {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin: 4px 0 2px;
+    }
+
+    .color-dot-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2.5px solid transparent;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .color-dot-btn:hover { transform: scale(1.12); }
+    .color-dot-btn.active {
+      border-color: var(--text);
+      transform: scale(1.16);
+      box-shadow: 0 0 0 3px var(--card-solid), 0 0 0 5px var(--accent);
+    }
+
+    .google-btn {
+      width: 100%;
+      min-height: 48px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: var(--card-solid);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.06);
+      transition: transform 0.12s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .google-btn:hover {
+      border-color: var(--accent);
+      background: var(--surface);
+    }
+
+    .google-btn:active { transform: scale(0.98); }
+
+    .auth-divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .auth-divider::before,
+    .auth-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--surface);
+      padding: 4px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+    }
+
+    .auth-tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 800;
+      padding: 8px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .auth-tab.active {
+      background: var(--card-solid);
+      color: var(--text);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    }
+
+    .auth-form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .auth-input {
+      width: 100%;
+      min-height: 44px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .auth-input:focus {
+      border-color: var(--accent);
+      background: var(--card-solid);
+    }
+
+    .pw-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .pw-wrap .auth-input { padding-right: 46px; }
+
+    .pw-eye-btn {
+      position: absolute;
+      right: 6px;
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.95rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pw-meter {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+      margin-top: 4px;
+    }
+
+    .pw-seg {
+      height: 5px;
+      border-radius: 999px;
+      background: var(--border);
+      transition: background 0.2s ease;
+    }
+
+    .pw-hint {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .auth-error {
+      display: none;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--danger);
+      background: var(--danger-soft);
+      border: 1px solid rgba(255, 92, 119, 0.35);
+      border-radius: 11px;
+      padding: 8px 10px;
+    }
+
+    .auth-error.show { display: block; }
+
+    .auth-security-note {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 10px;
+      line-height: 1.4;
+      text-align: center;
+    }
+
+    .auth-link-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: underline;
+      padding: 4px;
+    }
+
+    .auth-link-btn:hover { color: var(--accent); }
+
+    /* =========================================
+       5-AVATAR COLOR PICKER GRID
+    ========================================= */
+    .avatar-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 7px;
+    }
+
+    @media (max-width: 390px) {
+      .avatar-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    .avatar-tile {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 8px 4px 7px;
+      border-radius: 15px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+      font-family: inherit;
+      color: var(--text);
+      transition: transform 0.14s ease, border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .avatar-tile:hover { transform: translateY(-2px); }
+
+    .avatar-tile.selected {
+      border-color: var(--tile-color, var(--accent));
+      background: var(--tile-soft, var(--accent-soft));
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+    }
+
+    .avatar-tile-mini {
+      width: 48px;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .avatar-tile-mini .mascot-svg {
+      width: 46px;
+      height: 46px;
+      filter: none;
+      animation: none !important;
+    }
+
+    .avatar-tile-name {
+      font-size: 0.72rem;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .avatar-tile-tag {
+      font-size: 0.6rem;
+      font-weight: 700;
+      color: var(--muted);
+      line-height: 1.1;
+    }
+
+    .avatar-swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--tile-color, var(--accent));
+    }
+
+    .account-pill-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 12px;
+      border-radius: 15px;
+      background: var(--accent-soft);
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+
+    .account-badge-dot {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--card-solid);
+      border: 1.5px solid var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 0.9rem;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+  <!-- Branded Cute Avatar Preloader -->
+  <div class="splash-screen" id="splashScreen" role="status" aria-live="polite" aria-label="Loading AgeDrop">
+    <div class="splash-avatar-wrap">
+      <div class="aura"></div>
+      <div id="splashMascotSlot"></div>
+    </div>
+    <div class="splash-title">AGEDROP</div>
+    <div class="splash-sub">Keep your buddy alive. Drop your exercise age.</div>
+    <div class="splash-bar"><div class="splash-fill" id="splashFill"></div></div>
+    <div class="splash-status" id="splashStatus">Waking up Pulse…</div>
+  </div>
+
+  <!-- Google Sign-In & Cute Buddy Onboarding Overlay -->
+  <div class="auth-overlay" id="authOverlay" role="dialog" aria-modal="true" aria-labelledby="authHeading">
+    <div class="auth-card">
+      <!-- STEP 0: Sign in with Google -->
+      <div id="authStepCreds" style="display:flex; flex-direction:column; gap:13px;">
+        <div class="auth-hero">
+          <div class="auth-mini-avatar" id="authMascotSlot"></div>
+          <div class="auth-color-dots" id="authAvatarDots" aria-label="Preview cute avatars and colors"></div>
+          <h2 id="authHeading" style="font-size:1.25rem; font-weight:900; margin-top:4px;">Save Your AgeDrop Journey</h2>
+          <p id="authSubCopy" style="font-size:0.82rem; color:var(--muted); max-width:310px;">
+            Sign in with Google to save your cute buddy, streak, and private age-fair benchmarks across devices.
+          </p>
+        </div>
+
+        <button type="button" class="google-btn" id="googleSignInBtn">
+          <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
+            <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+            <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+            <path fill="#FBBC05" d="M10.53 28.59a14.5 14.5 0 0 1 0-9.18l-7.98-6.19a24.01 24.01 0 0 0 0 21.56l7.98-6.19z"/>
+            <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+          </svg>
+          <span>Sign in with Google</span>
+        </button>
+
+        <div class="auth-error" id="authErrorBox" role="alert"></div>
+
+        <div id="openInBrowserAuthWrap" style="display:none; text-align:center;">
+          <a id="openInBrowserAuthLink" class="btn btn-primary" href="#" target="_blank" rel="noopener noreferrer" style="width:100%; display:inline-flex; justify-content:center; align-items:center; text-decoration:none;">
+            Open in Browser to Sign In ↗
+          </a>
+        </div>
+
+        <div class="auth-security-note">
+          🔒 <strong>Private by Default:</strong> Your real age and benchmarks are visible only to you and hidden on all TikTok, Instagram &amp; Facebook shares unless you choose to reveal them.
+        </div>
+
+        <button type="button" class="auth-link-btn" id="dismissAuthBtn" style="align-self:center;">Keep exploring without saving →</button>
+      </div>
+
+      <!-- STEP 1: Fast 2-in-1 Avatar + Private Age Onboarding -->
+      <div id="authStepOnboard" style="display:none; flex-direction:column; gap:13px;">
+        <div class="auth-hero">
+          <div class="auth-mini-avatar" id="onboardMascotSlot"></div>
+          <h2 style="font-size:1.18rem; font-weight:900;">Pick Your Cute Buddy</h2>
+          <p style="font-size:0.8rem; color:var(--muted);">Each buddy unlocks its own signature color theme!</p>
+        </div>
+
+        <div class="avatar-grid" id="onboardAvatarGrid" role="radiogroup" aria-label="Choose your cute avatar"></div>
+
+        <div>
+          <label for="onboardPetName" style="font-size:0.75rem; font-weight:800; color:var(--muted); display:block; margin-bottom:4px;">Buddy Name</label>
+          <input id="onboardPetName" class="auth-input" type="text" maxlength="24" value="Pulse" placeholder="Name your buddy" />
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div>
+            <label for="onboardAgeInput" style="font-size:0.75rem; font-weight:800; color:var(--muted); display:block; margin-bottom:4px;">Your Age (Private 🔒)</label>
+            <input id="onboardAgeInput" class="auth-input" type="number" inputmode="numeric" min="18" max="95" value="41" />
+          </div>
+          <div>
+            <label for="onboardSexInput" style="font-size:0.75rem; font-weight:800; color:var(--muted); display:block; margin-bottom:4px;">Biological Sex</label>
+            <select id="onboardSexInput" class="auth-input">
+              <option value="M">Male</option>
+              <option value="F">Female</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="auth-security-note">
+          🔒 <strong>Age Privacy Mode is ON:</strong> Your real age is only used to calculate fair benchmarks and is hidden on all TikTok, IG &amp; FB shares.
+        </div>
+
+        <button type="button" class="btn btn-primary" id="finishOnboardBtn" style="width:100%;">Start Day 1 with My Buddy 🚀</button>
+        <button type="button" class="auth-link-btn" id="switchToSignInBtn" style="align-self:center;">Already have an account? Sign in with Google</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">Updated!</div>
+
+  <main class="app">
+    <!-- Persistent Topbar -->
+    <header class="card topbar">
+      <div class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <div class="brand-text">
+          <h1>AGEDROP</h1>
+          <span class="brand-tag">Drop your exercise age</span>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="age-stepper" aria-label="Actual Age">
+          <span>Age</span>
+          <button type="button" class="stepper-btn" id="ageDecBtn" aria-label="Decrease age">−</button>
+          <input id="topAgeInput" type="number" inputmode="numeric" min="18" max="95" value="41" aria-label="Actual age in years" />
+          <button type="button" class="stepper-btn" id="ageIncBtn" aria-label="Increase age">+</button>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" id="topSignInBtn" style="min-height:36px; padding:6px 10px; font-size:0.75rem;">Sign In</button>
+        <button type="button" class="icon-btn" id="helpBtn" aria-label="How AgeDrop works" title="How AgeDrop works">?</button>
+      </div>
+    </header>
+
+    <!-- Viral 1v1 AgeDrop Friend Challenge Banner -->
+    <section class="duel-banner" id="duelBanner" aria-label="AgeDrop Friend Duel">
+      <div class="duel-head">
+        <span class="duel-title" id="duelTitle">⚔️ AgeDrop Challenge!</span>
+        <button type="button" class="welcome-dismiss" id="closeDuelBtn" aria-label="Close challenge banner">✕</button>
+      </div>
+      <div class="duel-vs-grid">
+        <div class="duel-box">
+          <div class="duel-name" id="duelFriendName">Alex (44)</div>
+          <div class="duel-gap" id="duelFriendGap">-5 AgeDrop</div>
+          <div class="duel-sub" id="duelFriendSub">Ex. Age 39</div>
+        </div>
+        <div style="font-weight:900; font-size:0.85rem; color:var(--muted);">VS</div>
+        <div class="duel-box">
+          <div class="duel-name" id="duelYouName">You (41)</div>
+          <div class="duel-gap" id="duelYouGap">-6 AgeDrop</div>
+          <div class="duel-sub" id="duelYouSub">Ex. Age 35</div>
+        </div>
+      </div>
+      <div class="duel-verdict" id="duelVerdict">🏆 You win by 1 fair year! Send your AgeDrop card back.</div>
+    </section>
+
+    <!-- =====================================
+         TAB 1: DAILY HOME
+    ====================================== -->
+    <section class="tab-view active" id="tab-daily" aria-label="Daily Vitality">
+      <div class="welcome-banner" id="welcomeBanner">
+        <div>
+          <strong>🎯 Day 1 — Your First 30-Second Win</strong>
+          <span>Tap ▶ on any habit below to follow a quick animated exercise, or check off Habit #1 to wake up your buddy &amp; start your streak!</span>
+        </div>
+        <button type="button" class="welcome-dismiss" id="dismissWelcomeBtn" aria-label="Dismiss welcome tip">✕</button>
+      </div>
+
+      <div class="card stage state-thriving" id="dailyStage">
+        <div class="confetti-layer" id="confettiLayer" aria-hidden="true"></div>
+
+        <!-- Buddy Name, Evolution Level & Age-Bracket Rank -->
+        <div class="identity-strip">
+          <div class="pet-tag">
+            <span id="petNameLabel">Pulse</span>
+            <span style="color: var(--muted); font-weight: 700;" id="petLevelLabel">• Lv. 2 Spark</span>
+            <button type="button" class="pet-edit-btn" id="renamePetBtn" title="Rename buddy" aria-label="Rename buddy">✎</button>
+            <button type="button" class="pet-edit-btn" id="quickAvatarBtn" title="Switch cute avatar & color" aria-label="Switch cute avatar and color">🎨</button>
+          </div>
+          <span class="rank-chip" id="topRankChip">Top 18% for 40s</span>
+        </div>
+
+        <div class="status-pill" id="statusPill">
+          <span id="statusText">THRIVING • ON TRACK</span>
+        </div>
+
+        <div class="mascot-bubble" id="mascotBubble">
+          Feeling great! Complete 1 more habit for 100%.
+        </div>
+
+        <!-- Cute Animated Vitality Buddy -->
+        <div class="mascot-stage" id="mainMascotWrap" role="button" tabindex="0" aria-label="Tap your buddy for encouragement">
+          <div class="aura"></div>
+          <div id="mainMascotSlot"></div>
+        </div>
+
+        <!-- Glowing Vitality Battery Bar (supports >100% Overdrive!) -->
+        <div class="battery-wrap">
+          <div class="battery-label">
+            <span id="batteryTitleLabel">Buddy Vitality</span>
+            <span id="batteryPctLabel">80%</span>
+          </div>
+          <div class="battery-bg">
+            <div class="battery-fill" id="batteryFill"></div>
+          </div>
+        </div>
+
+        <!-- 3 Metric Cards -->
+        <div class="metrics-grid">
+          <div class="metric-box">
+            <div class="metric-val" id="metricVitality">80%</div>
+            <div class="metric-lbl" id="metricVitalityLbl">Buddy Vitality</div>
+          </div>
+          <button type="button" class="metric-box" id="jumpBenchBtn" title="Open Benchmarks calculator">
+            <div class="metric-val" id="metricExAge">35</div>
+            <div class="metric-lbl">Exercise Age →</div>
+          </button>
+          <div class="metric-box">
+            <div class="metric-val" id="metricStreak">Day 4</div>
+            <div class="metric-lbl" id="metricQuestsSub">3 Tasks Today</div>
+          </div>
+        </div>
+
+        <!-- 7-Day Rhythm Strip -->
+        <div class="week-strip" id="weekStrip" aria-label="Last 7 days habit rhythm"></div>
+
+        <!-- Friendly Streak Freeze Protection -->
+        <div class="freeze-row">
+          <span>🛡️ Weekly Rest-Day Shield: <strong id="shieldStatusTxt" style="color: var(--text);">1 Ready</strong></span>
+          <button type="button" class="btn btn-ghost btn-sm" id="useShieldBtn" style="min-height: 28px; padding: 3px 9px; font-size: 0.72rem;">Protect Streak</button>
+        </div>
+      </div>
+
+      <!-- Daily 4 Core Habits -->
+      <div class="card">
+        <div class="section-header">
+          <span class="section-title">Core 4 Daily Habits</span>
+          <span class="section-count" id="tasksDoneCount">3 of 4 done</span>
+        </div>
+        <div class="task-list" id="taskList"></div>
+      </div>
+
+      <!-- UNLIMITED OVERDRIVE QUESTS (ADDICTIVE ENDLESS TASK ENGINE) -->
+      <div class="card overdrive-card">
+        <div class="section-header">
+          <div>
+            <span class="section-title" style="color: var(--gold);">⚡ Unlimited Overdrive Tasks</span>
+          </div>
+          <span class="combo-pill" id="overdriveComboPill">🔥 0 Bonus Done</span>
+        </div>
+        <p class="bench-hint" style="margin-bottom: 10px;">
+          Don't stop at 100%! Crush endless micro-quests or add your own custom tasks to push your buddy into Overdrive, stack XP, and flex on TikTok, Instagram &amp; Facebook.
+        </p>
+
+        <!-- Active 3 Endless Quest Slots (auto-refill on completion!) -->
+        <div class="quest-deck" id="questDeck"></div>
+
+        <div class="btn-row" style="margin-bottom: 12px;">
+          <button type="button" class="btn btn-ghost btn-sm" id="shuffleQuestsBtn">🎲 Roll Fresh Quests</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="toggleCustomFormBtn">➕ Add Custom Task</button>
+        </div>
+
+        <!-- Add Unlimited Custom Tasks Form -->
+        <div class="custom-task-form" id="customTaskForm" style="display: none;">
+          <div class="custom-form-row">
+            <input id="customTaskTitle" type="text" maxlength="48" placeholder="e.g. 5km Marina Run, 30m Padel, 50 Squats..." aria-label="Custom task title" />
+          </div>
+          <div class="custom-form-row">
+            <select id="customTaskCat" aria-label="Task category">
+              <option value="Cardio">Cardio</option>
+              <option value="Strength">Strength</option>
+              <option value="Mobility">Mobility</option>
+              <option value="Habits">Habits</option>
+            </select>
+            <select id="customTaskXp" aria-label="XP reward">
+              <option value="15">+15 XP (Quick)</option>
+              <option value="25" selected>+25 XP (Solid)</option>
+              <option value="40">+40 XP (Beast)</option>
+            </select>
+            <button type="button" class="btn btn-primary btn-sm" id="saveCustomTaskBtn">Add</button>
+          </div>
+        </div>
+
+        <!-- User's Unlimited Custom Tasks List -->
+        <div id="customTaskListWrap" style="display: none; margin-bottom: 12px;">
+          <div class="section-title" style="font-size: 0.72rem; margin-bottom: 6px;">Your Custom Unlimited Tasks (Tap +1x anytime)</div>
+          <div class="quest-deck" id="customTaskList"></div>
+        </div>
+
+        <!-- Today's Completed Unlimited Log + Instant Social Share -->
+        <div id="completedFeedWrap" style="display: none; margin-bottom: 12px;">
+          <div class="section-header" style="margin-bottom: 6px;">
+            <span class="section-title" style="font-size: 0.72rem;">Today's Overdrive Log</span>
+            <span class="section-count" id="overdriveXpEarned">+0 Overdrive XP</span>
+          </div>
+          <div class="completed-feed" id="completedFeed"></div>
+        </div>
+
+        <!-- Instant 1-Tap Share to TikTok, Instagram & Facebook -->
+        <div class="section-title" style="font-size: 0.72rem; margin-bottom: 7px;">Share Your AgeDrop &amp; Task Streak</div>
+        <div class="social-grid">
+          <button type="button" class="social-btn social-tiktok" data-social="tiktok">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.69a8.18 8.18 0 0 0 4.78 1.52V6.76a4.85 4.85 0 0 1-1.01-.07Z"/></svg>
+            <span>TikTok</span>
+          </button>
+          <button type="button" class="social-btn social-instagram" data-social="instagram">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.16c3.2 0 3.58.01 4.85.07 1.17.05 1.8.25 2.22.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.42.36 1.05.41 2.22.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.05 1.17-.25 1.8-.41 2.22a3.7 3.7 0 0 1-.9 1.38c-.42.42-.82.68-1.38.9-.42.16-1.05.36-2.22.41-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-1.17-.05-1.8-.25-2.22-.41a3.7 3.7 0 0 1-1.38-.9 3.7 3.7 0 0 1-.9-1.38c-.16-.42-.36-1.05-.41-2.22C2.17 15.58 2.16 15.2 2.16 12s.01-3.58.07-4.85c.05-1.17.25-1.8.41-2.22.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.42-.16 1.05-.36 2.22-.41C8.42 2.17 8.8 2.16 12 2.16m0-2.16C8.74 0 8.33.01 7.05.07 5.78.13 4.9.33 4.14.63c-.79.31-1.46.72-2.12 1.39A5.9 5.9 0 0 0 .63 4.14C.33 4.9.13 5.78.07 7.05.01 8.33 0 8.74 0 12s.01 3.67.07 4.95c.06 1.27.26 2.15.56 2.91.31.79.72 1.46 1.39 2.12.66.66 1.33 1.08 2.12 1.39.76.3 1.64.5 2.91.56 1.28.06 1.69.07 4.95.07s3.67-.01 4.95-.07c1.27-.06 2.15-.26 2.91-.56a5.9 5.9 0 0 0 2.12-1.39c.66-.66 1.08-1.33 1.39-2.12.3-.76.5-1.64.56-2.91.06-1.28.07-1.69.07-4.95s-.01-3.67-.07-4.95c-.06-1.27-.26-2.15-.56-2.91a5.9 5.9 0 0 0-1.39-2.12A5.9 5.9 0 0 0 19.86.63c-.76-.3-1.64-.5-2.91-.56C15.67.01 15.26 0 12 0Zm0 5.84A6.16 6.16 0 1 0 18.16 12 6.16 6.16 0 0 0 12 5.84Zm0 10.16A4 4 0 1 1 16 12a4 4 0 0 1-4 4Zm6.41-11.85a1.44 1.44 0 1 0 1.44 1.44 1.44 1.44 0 0 0-1.44-1.44Z"/></svg>
+            <span>Instagram</span>
+          </button>
+          <button type="button" class="social-btn social-facebook" data-social="facebook">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M24 12.07C24 5.4 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.1 10.13 24v-8.44H7.08v-3.49h3.05V9.41c0-3.02 1.79-4.69 4.53-4.69 1.31 0 2.68.24 2.68.24v2.96h-1.51c-1.49 0-1.95.93-1.95 1.88v2.27h3.33l-.53 3.49h-2.8V24C19.61 23.1 24 18.1 24 12.07Z"/></svg>
+            <span>Facebook</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Smart Next-Step Coach Card -->
+      <div class="card coach-card">
+        <div class="coach-top">
+          <span class="section-title">Suggested Next Step</span>
+          <button type="button" class="heat-chip" id="quickHeatBtn" aria-pressed="false">
+            <span aria-hidden="true">☀️</span>
+            <span id="quickHeatLabel">UAE Heat Mode: Off</span>
+          </button>
+        </div>
+        <div class="coach-body">
+          <div class="coach-icon" id="coachIcon" aria-hidden="true">💡</div>
+          <div>
+            <div class="coach-title" id="coachTitle">Boost your Sleep &amp; Protein</div>
+            <div class="coach-desc" id="coachDesc">Hit your protein target and wind down 20 min earlier tonight to hit 100% vitality.</div>
+          </div>
+        </div>
+      </div>
+
+      <p class="footnote" id="dailyCaption">
+        Keep your buddy alive. Drop your exercise age. Fairly adjusted so a 55-year-old can beat a 25-year-old.
+      </p>
+    </section>
+
+    <!-- =====================================
+         TAB 2: BENCHMARKS CALCULATOR
+    ====================================== -->
+    <section class="tab-view" id="tab-benchmarks" aria-label="AgeDrop Benchmarks">
+      <div class="card">
+        <div class="section-header">
+          <span class="section-title">Your AgeDrop Score</span>
+          <span class="section-count" id="benchTotalLabel">Score: 80 / 100</span>
+        </div>
+
+        <div class="compare-grid">
+          <div class="gauge-box">
+            <svg class="gauge-svg" viewBox="0 0 120 120" aria-hidden="true">
+              <circle class="gauge-track" cx="60" cy="60" r="48" />
+              <circle class="gauge-prog" id="actualGauge" cx="60" cy="60" r="48" stroke="#93a4bd" stroke-dasharray="301.6" stroke-dashoffset="90" />
+            </svg>
+            <div class="gauge-center">
+              <div class="gauge-num" id="actualAgeGaugeNum">41</div>
+              <div class="gauge-sub">Actual Age</div>
+            </div>
+          </div>
+
+          <div class="gauge-box">
+            <svg class="gauge-svg" viewBox="0 0 120 120" aria-hidden="true">
+              <circle class="gauge-track" cx="60" cy="60" r="48" />
+              <circle class="gauge-prog" id="exGauge" cx="60" cy="60" r="48" stroke="var(--accent)" stroke-dasharray="301.6" stroke-dashoffset="60" />
+            </svg>
+            <div class="gauge-center">
+              <div class="gauge-num" id="exAgeGaugeNum" style="color: var(--accent);">35</div>
+              <div class="gauge-sub">Exercise Age</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="text-align: center;">
+          <span class="delta-pill" id="benchDeltaPill">-6 AGEDROP • YOUNGER</span>
+        </div>
+
+        <div class="archetype-pill-row">
+          <span class="mini-tag" id="benchArchetypeTag">⭐ Balance Ninja</span>
+          <span class="mini-tag" id="benchRankTag">🏆 Top 18% for 40s</span>
+        </div>
+
+        <div class="traj-bar">
+          <div class="section-title" style="font-size: 0.74rem;">Age Trajectory</div>
+          <div class="traj-row">
+            <div class="traj-lbl"><span>Actual Age Baseline</span><span id="trajActualLbl">41 yrs</span></div>
+            <div class="traj-track"><div class="traj-fill" id="trajActualFill" style="width: 65%; background: #93a4bd;"></div></div>
+          </div>
+          <div class="traj-row">
+            <div class="traj-lbl"><span>Your Exercise Age</span><span id="trajExLbl" style="color: var(--accent);">35 yrs</span></div>
+            <div class="traj-track"><div class="traj-fill" id="trajExFill" style="width: 55%; background: var(--accent);"></div></div>
+          </div>
+        </div>
+
+        <div class="pillar-list">
+          <div class="pillar-row">
+            <span class="pillar-name">Cardio (30%)</span>
+            <div class="pillar-track"><div class="pillar-fill" id="pCardioBar" style="width: 80%;"></div></div>
+            <span class="pillar-val" id="pCardioVal">80%</span>
+          </div>
+          <div class="pillar-row">
+            <span class="pillar-name">Strength (30%)</span>
+            <div class="pillar-track"><div class="pillar-fill" id="pStrengthBar" style="width: 75%;"></div></div>
+            <span class="pillar-val" id="pStrengthVal">75%</span>
+          </div>
+          <div class="pillar-row">
+            <span class="pillar-name">Mobility (20%)</span>
+            <div class="pillar-track"><div class="pillar-fill" id="pMobilityBar" style="width: 85%;"></div></div>
+            <span class="pillar-val" id="pMobilityVal">85%</span>
+          </div>
+          <div class="pillar-row">
+            <span class="pillar-name">Habits (20%)</span>
+            <div class="pillar-track"><div class="pillar-fill" id="pHabitsBar" style="width: 80%;"></div></div>
+            <span class="pillar-val" id="pHabitsVal">80%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Guided Benchmarks Card -->
+      <div class="card">
+        <div class="section-header">
+          <span class="section-title">60-Second Guided Checks</span>
+          <span class="section-count">Live Calc</span>
+        </div>
+
+        <div class="preset-bar">
+          <span class="preset-label">Quick start estimate:</span>
+          <div class="preset-btns">
+            <button type="button" class="btn btn-ghost btn-sm" data-preset="starter">Starter</button>
+            <button type="button" class="btn btn-ghost btn-sm" data-preset="moderate">Active</button>
+            <button type="button" class="btn btn-ghost btn-sm" data-preset="strong">Athletic</button>
+          </div>
+        </div>
+
+        <div class="bench-cards">
+          <div class="bench-item">
+            <div class="bench-item-head">
+              <div>
+                <div class="bench-item-title">Biological Sex (for fair strength targets)</div>
+                <div class="bench-hint">Adjusts push-up, dead hang, and chair stand targets fairly.</div>
+              </div>
+            </div>
+            <div class="bench-input-row">
+              <select id="bSex" aria-label="Biological Sex">
+                <option value="M">Male</option>
+                <option value="F">Female</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="bench-item">
+            <div class="bench-item-head">
+              <div>
+                <div class="bench-item-title">1. Resting Heart Rate (bpm)</div>
+                <div class="bench-target">Optimal target: 50–62 bpm</div>
+              </div>
+              <button type="button" class="btn btn-ghost btn-sm" data-test="rhr">💓 Tap Pulse</button>
+            </div>
+            <div class="bench-hint">Measure after sitting calmly for 2 minutes, or copy from your watch.</div>
+            <div class="bench-input-row">
+              <input id="bRhr" type="number" inputmode="numeric" min="40" max="115" value="58" aria-label="Resting Heart Rate in bpm" />
+            </div>
+          </div>
+
+          <div class="bench-item">
+            <div class="bench-item-head">
+              <div>
+                <div class="bench-item-title">2. Dead Hang (seconds)</div>
+                <div class="bench-target" id="targetHangLbl">Your age-41 target: 75 sec</div>
+              </div>
+              <div class="bench-btn-group">
+                <button type="button" class="demo-btn" data-demo="hang" data-demo-title="Dead Hang Form Guide" aria-label="Watch Dead Hang animated demo">▶ Demo</button>
+                <button type="button" class="btn btn-ghost btn-sm" data-test="hang">⏱ Stopwatch</button>
+              </div>
+            </div>
+            <div class="bench-hint">Hang from a pull-up bar with relaxed shoulders (or estimate grip endurance).</div>
+            <div class="bench-input-row">
+              <input id="bHang" type="number" inputmode="numeric" min="0" max="240" value="50" aria-label="Dead Hang seconds" />
+            </div>
+          </div>
+
+          <div class="bench-item">
+            <div class="bench-item-head">
+              <div>
+                <div class="bench-item-title">3. Push-ups (unbroken reps)</div>
+                <div class="bench-target" id="targetPushLbl">Your age-41 target: 32 reps</div>
+              </div>
+              <div class="bench-btn-group">
+                <button type="button" class="demo-btn" data-demo="pushup" data-demo-title="Clean Push-Ups Guide" aria-label="Watch Push-Ups animated demo">▶ Demo</button>
+              </div>
+            </div>
+            <div class="bench-hint">Clean reps in one set without pausing. Incline/wall reps are great while building up!</div>
+            <div class="bench-input-row">
+              <input id="bPushups" type="number" inputmode="numeric" min="0" max="120" value="24" aria-label="Push-ups reps" />
+            </div>
+          </div>
+
+          <div class="bench-item">
+            <div class="bench-item-head">
+              <div>
+                <div class="bench-item-title">4. 30-Sec Chair Stand (reps)</div>
+                <div class="bench-target" id="targetChairLbl">Your age-41 target: 22 reps</div>
+              </div>
+              <div class="bench-btn-group">
+                <button type="button" class="demo-btn" data-demo="squat" data-demo-title="30-Sec Chair Stand Guide" aria-label="Watch Chair Stand animated demo">▶ Demo</button>
+                <button type="button" class="btn btn-ghost btn-sm" data-test="chair">⏱ 30s Timer</button>
+              </div>
+            </div>
+            <div class="bench-hint">Stand all the way up and sit back down from a sturdy chair as many times as you can in 30s.</div>
+            <div class="bench-input-row">
+              <input id="bChair" type="number" inputmode="numeric" min="0" max="50" value="20" aria-label="30-second Chair Stand reps" />
+            </div>
+          </div>
+
+          <div class="bench-item">
+            <div class="bench-item-head">
+              <div>
+                <div class="bench-item-title">5. Floor Sitting-Rising Score (0–10)</div>
+                <div class="bench-target">Target: 8.0 – 10.0 pts</div>
+              </div>
+              <div class="bench-btn-group">
+                <button type="button" class="demo-btn" data-demo="srt" data-demo-title="Sitting-Rising Mobility Guide" aria-label="Watch Sitting-Rising animated demo">▶ Demo</button>
+                <button type="button" class="btn btn-ghost btn-sm" data-test="srt">🧮 Score Helper</button>
+              </div>
+            </div>
+            <div class="bench-hint">Start at 10. Subtract 1 point for each hand or knee used to sit down &amp; stand back up.</div>
+            <div class="bench-input-row">
+              <input id="bSrt" type="number" inputmode="decimal" min="0" max="10" step="0.5" value="8.5" aria-label="Sitting-Rising score" />
+            </div>
+          </div>
+
+          <div class="bench-item">
+            <div class="bench-item-head">
+              <div>
+                <div class="bench-item-title">6. 10-Sec One-Leg Balance</div>
+                <div class="bench-target">Target: 10+ sec on both legs</div>
+              </div>
+              <div class="bench-btn-group">
+                <button type="button" class="demo-btn" data-demo="balance" data-demo-title="10-Sec One-Leg Balance Guide" aria-label="Watch One-Leg Balance animated demo">▶ Demo</button>
+                <button type="button" class="btn btn-ghost btn-sm" data-test="balance">⏱ 10s Test</button>
+              </div>
+            </div>
+            <div class="bench-hint">Stand barefoot near a wall or counter for safety and lift one foot for 10 seconds.</div>
+            <div class="bench-input-row">
+              <select id="bBalance" aria-label="10-second One-Leg Stand">
+                <option value="100">Held 10+ sec on BOTH legs (100 pts)</option>
+                <option value="60">Held 10+ sec on ONE leg only (60 pts)</option>
+                <option value="25">Under 10 sec on both legs (25 pts)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="bench-item">
+            <div class="bench-item-title">7. Weekly Movement &amp; Waist Ratio</div>
+            <div class="bench-hint">Target: 150 equivalent cardio min/week (vigorous counts 2x), 2+ strength days, waist &lt; half your height.</div>
+            <div class="form-grid-2">
+              <div class="field">
+                <label for="bModMins">Moderate Min / Wk</label>
+                <input id="bModMins" type="number" inputmode="numeric" min="0" max="600" value="120" />
+              </div>
+              <div class="field">
+                <label for="bVigMins">Vigorous Min / Wk</label>
+                <input id="bVigMins" type="number" inputmode="numeric" min="0" max="300" value="30" />
+              </div>
+              <div class="field">
+                <label for="bStrengthDays">Strength Days / Wk</label>
+                <input id="bStrengthDays" type="number" inputmode="numeric" min="0" max="7" value="2" />
+              </div>
+              <div class="field">
+                <label for="bWthr">Waist-to-Height</label>
+                <input id="bWthr" type="number" inputmode="decimal" min="0.30" max="0.80" step="0.01" value="0.48" />
+              </div>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm" data-test="wthr" style="align-self: flex-start;">
+              📏 Calculate Waist-to-Height from cm / in
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================
+         TAB 3: VIRAL SHARE & BADGES STUDIO
+    ====================================== -->
+    <section class="tab-view" id="tab-badges" aria-label="AgeDrop Share Studio and Badges">
+      <div class="card badge-showcase state-thriving" id="badgeStage">
+        <div class="mascot-stage compact">
+          <div class="aura"></div>
+          <div id="badgeMascotSlot"></div>
+        </div>
+
+        <div class="archetype-banner" id="badgeArchetypeBanner">⭐ Balance Ninja • Top 18% in my age group</div>
+
+        <div style="margin-bottom: 10px;">
+          <button type="button" class="heat-chip active" id="sharePrivacyBtn" aria-pressed="true">
+            <span aria-hidden="true">🔒</span>
+            <span id="sharePrivacyLabel">Age Hidden on Shares: ON</span>
+          </button>
+        </div>
+
+        <!-- Metallic Glowing AgeDrop Shield -->
+        <div class="shield-wrap">
+          <svg viewBox="0 0 240 248" width="224" height="230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="AgeDrop Shield Badge">
+            <defs>
+              <linearGradient id="metalGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#475569" />
+                <stop offset="35%" stop-color="#1e293b" />
+                <stop offset="70%" stop-color="#334155" />
+                <stop offset="100%" stop-color="#0f172a" />
+              </linearGradient>
+              <linearGradient id="innerGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#111c2d" />
+                <stop offset="100%" stop-color="#080d17" />
+              </linearGradient>
+            </defs>
+            <path d="M120 12 L212 46 L202 142 C196 186 160 218 120 236 C80 218 44 186 38 142 L28 46 Z"
+                  fill="url(#metalGrad)" stroke="var(--accent)" stroke-width="4.5" />
+            <path d="M120 26 L196 54 L188 136 C183 173 152 200 120 216 C88 200 57 173 52 136 L44 54 Z"
+                  fill="url(#innerGrad)" stroke="rgba(255,255,255,0.16)" stroke-width="1.5" />
+            <text id="shieldTopLabel" x="120" y="66" text-anchor="middle" fill="#cbd5e1" font-size="11.5" font-weight="900" letter-spacing="1.4">
+              AGEDROP BADGE
+            </text>
+            <text id="shieldAgeText" x="120" y="138" text-anchor="middle" fill="var(--accent)" font-size="68" font-weight="900">
+              -6
+            </text>
+            <path d="M24 156 L216 156 L204 180 L216 186 L120 198 L24 186 L36 180 Z"
+                  fill="var(--accent)" />
+            <text id="shieldRibbonText" x="120" y="177" text-anchor="middle" fill="#041310" font-size="12.5" font-weight="900" letter-spacing="0.5">
+              6 YEARS YOUNGER
+            </text>
+            <rect x="64" y="198" width="112" height="22" rx="11" fill="#0f172a" stroke="rgba(255,255,255,0.22)" />
+            <text id="shieldActualText" x="120" y="213" text-anchor="middle" fill="#e2e8f0" font-size="10.5" font-weight="800" letter-spacing="0.6">
+              AGE PRIVATE 🔒
+            </text>
+          </svg>
+        </div>
+
+        <!-- Direct Social Platform Share Buttons -->
+        <div class="section-title" style="font-size: 0.72rem; margin-bottom: 8px;">1-Tap Share to Social</div>
+        <div class="social-grid" style="margin-bottom: 10px;">
+          <button type="button" class="social-btn social-tiktok" data-social="tiktok">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.69a8.18 8.18 0 0 0 4.78 1.52V6.76a4.85 4.85 0 0 1-1.01-.07Z"/></svg>
+            <span>TikTok</span>
+          </button>
+          <button type="button" class="social-btn social-instagram" data-social="instagram">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.16c3.2 0 3.58.01 4.85.07 1.17.05 1.8.25 2.22.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.42.36 1.05.41 2.22.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.05 1.17-.25 1.8-.41 2.22a3.7 3.7 0 0 1-.9 1.38c-.42.42-.82.68-1.38.9-.42.16-1.05.36-2.22.41-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-1.17-.05-1.8-.25-2.22-.41a3.7 3.7 0 0 1-1.38-.9 3.7 3.7 0 0 1-.9-1.38c-.16-.42-.36-1.05-.41-2.22C2.17 15.58 2.16 15.2 2.16 12s.01-3.58.07-4.85c.05-1.17.25-1.8.41-2.22.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.42-.16 1.05-.36 2.22-.41C8.42 2.17 8.8 2.16 12 2.16m0-2.16C8.74 0 8.33.01 7.05.07 5.78.13 4.9.33 4.14.63c-.79.31-1.46.72-2.12 1.39A5.9 5.9 0 0 0 .63 4.14C.33 4.9.13 5.78.07 7.05.01 8.33 0 8.74 0 12s.01 3.67.07 4.95c.06 1.27.26 2.15.56 2.91.31.79.72 1.46 1.39 2.12.66.66 1.33 1.08 2.12 1.39.76.3 1.64.5 2.91.56 1.28.06 1.69.07 4.95.07s3.67-.01 4.95-.07c1.27-.06 2.15-.26 2.91-.56a5.9 5.9 0 0 0 2.12-1.39c.66-.66 1.08-1.33 1.39-2.12.3-.76.5-1.64.56-2.91.06-1.28.07-1.69.07-4.95s-.01-3.67-.07-4.95c-.06-1.27-.26-2.15-.56-2.91a5.9 5.9 0 0 0-1.39-2.12A5.9 5.9 0 0 0 19.86.63c-.76-.3-1.64-.5-2.91-.56C15.67.01 15.26 0 12 0Zm0 5.84A6.16 6.16 0 1 0 18.16 12 6.16 6.16 0 0 0 12 5.84Zm0 10.16A4 4 0 1 1 16 12a4 4 0 0 1-4 4Zm6.41-11.85a1.44 1.44 0 1 0 1.44 1.44 1.44 1.44 0 0 0-1.44-1.44Z"/></svg>
+            <span>Instagram</span>
+          </button>
+          <button type="button" class="social-btn social-facebook" data-social="facebook">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M24 12.07C24 5.4 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.1 10.13 24v-8.44H7.08v-3.49h3.05V9.41c0-3.02 1.79-4.69 4.53-4.69 1.31 0 2.68.24 2.68.24v2.96h-1.51c-1.49 0-1.95.93-1.95 1.88v2.27h3.33l-.53 3.49h-2.8V24C19.61 23.1 24 18.1 24 12.07Z"/></svg>
+            <span>Facebook</span>
+          </button>
+        </div>
+
+        <!-- Card Format Picker: 9:16 TikTok/Reels Story vs 4:5 Feed -->
+        <div class="format-tabs" role="tablist" aria-label="Share card format">
+          <button type="button" class="format-tab active" data-format="story" role="tab" aria-selected="true">📱 9:16 TikTok / IG Story</button>
+          <button type="button" class="format-tab" data-format="post" role="tab" aria-selected="false">🖼️ 4:5 FB / IG Feed</button>
+        </div>
+
+        <div class="share-stack">
+          <button type="button" class="btn btn-primary" style="width: 100%;" id="shareNativeCardBtn">
+            ⬇️ Download AgeDrop Card (PNG)
+          </button>
+          <button type="button" class="btn btn-ghost" style="width: 100%;" id="challengeFriendBtn">
+            ⚔️ Challenge a Friend (Fair 1v1 Link)
+          </button>
+        </div>
+      </div>
+
+      <!-- Wordle-Style Emoji Scorecard for WhatsApp / Facebook / TikTok / X -->
+      <div class="card">
+        <div class="section-header">
+          <span class="section-title">Social Caption &amp; Emoji Scorecard</span>
+          <span class="section-count">1-Tap Copy</span>
+        </div>
+        <div class="emoji-preview" id="emojiScorecard"></div>
+        <button type="button" class="btn btn-ghost" style="width: 100%;" id="copyShareTextBtn">
+          📋 Copy Scorecard &amp; Hashtags
+        </button>
+      </div>
+
+      <!-- Unlocked Achievements -->
+      <div class="card">
+        <div class="section-header">
+          <span class="section-title">Achievements (Tap any for tip)</span>
+          <span class="section-count" id="achCount">3 / 6</span>
+        </div>
+        <div class="achievements-grid">
+          <button type="button" class="mini-badge" id="achCardio" data-tip="Reach 70%+ on your Cardio pillar (Resting HR ≤ 60 bpm).">
+            <div class="mini-badge-icon">💓</div>
+            <div class="mini-badge-name">Cardio Pro</div>
+            <div class="mini-badge-status" id="achCardioSt">LOCKED</div>
+          </button>
+          <button type="button" class="mini-badge" id="achStrength" data-tip="Reach 70%+ on Strength (Dead Hang, Push-ups & Chair Stand).">
+            <div class="mini-badge-icon">🛡️</div>
+            <div class="mini-badge-name">Strength Shield</div>
+            <div class="mini-badge-status" id="achStrengthSt">LOCKED</div>
+          </button>
+          <button type="button" class="mini-badge" id="achMobility" data-tip="Reach 70%+ on Mobility (Sitting-Rising & 10s One-Leg Stand).">
+            <div class="mini-badge-icon">⭐</div>
+            <div class="mini-badge-name">Mobility Star</div>
+            <div class="mini-badge-status" id="achMobilitySt">LOCKED</div>
+          </button>
+          <button type="button" class="mini-badge" id="achHabits" data-tip="Reach 70%+ on Weekly Habits (150 min movement, 2+ strength days, WtHR).">
+            <div class="mini-badge-icon">🌿</div>
+            <div class="mini-badge-name">Habit Hero</div>
+            <div class="mini-badge-status" id="achHabitsSt">LOCKED</div>
+          </button>
+          <button type="button" class="mini-badge" id="achOverdrive" data-tip="Complete 3+ Unlimited Overdrive Quests in a single day!">
+            <div class="mini-badge-icon">⚡</div>
+            <div class="mini-badge-name">Overdrive x3</div>
+            <div class="mini-badge-status" id="achOverdriveSt">LOCKED</div>
+          </button>
+          <button type="button" class="mini-badge" id="achStreak" data-tip="Build an active streak of 3 days or more.">
+            <div class="mini-badge-icon">🔥</div>
+            <div class="mini-badge-name">3-Day Spark</div>
+            <div class="mini-badge-status" id="achStreakSt">LOCKED</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Next Badge Progress -->
+      <div class="card">
+        <div class="section-header">
+          <span class="section-title" id="nextBadgeTitle">Next Badge: -7 AgeDrop</span>
+          <span class="section-count" id="nextBadgePts">5 pts to go</span>
+        </div>
+        <div class="battery-bg">
+          <div class="battery-fill" id="nextBadgeFill" style="width: 50%;"></div>
+        </div>
+        <p class="footnote" style="margin-top: 8px; text-align: left;">
+          Every +5 points on your Benchmark Score drops another year off your Exercise Age (up to -10 AgeDrop).
+        </p>
+      </div>
+    </section>
+
+    <!-- =====================================
+         TAB 4: PROFILE & SETTINGS
+    ====================================== -->
+    <section class="tab-view" id="tab-profile" aria-label="Profile and Settings">
+      <div class="card">
+        <div class="section-header">
+          <span class="section-title">Account &amp; Cute Buddy Studio</span>
+          <span class="section-count" id="profileAvatarColorBadge">Emerald Mint</span>
+        </div>
+
+        <div class="account-pill-bar">
+          <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+            <div class="account-badge-dot" id="accountInitial">A</div>
+            <div style="min-width:0;">
+              <div style="font-size:0.88rem; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" id="accountNameLbl">Not Signed In</div>
+              <div style="font-size:0.72rem; color:var(--muted); font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" id="accountMethodLbl">Sign in with Google to save &amp; sync your progress</div>
+            </div>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="signOutBtn">Sign In</button>
+        </div>
+
+        <div class="section-title" style="margin: 10px 0 7px; font-size:0.74rem;">Choose Your Cute Avatar &amp; Color Theme</div>
+        <div class="avatar-grid" id="profileAvatarGrid" role="radiogroup" aria-label="Choose your cute avatar"></div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px; gap:8px;">
+          <span style="font-size:0.74rem; color:var(--muted); font-weight:600;">Each avatar gives the whole app its own vibrant color!</span>
+          <button type="button" class="btn btn-ghost btn-sm" id="replaySplashBtn">▶ Replay Intro</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-header">
+          <span class="section-title">Profile &amp; Share Identity</span>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <div class="setting-title">Your Display Name</div>
+            <div class="setting-sub">Shown on TikTok, IG &amp; FB Cards and Challenges</div>
+          </div>
+          <input id="userNameInput" class="inline-text-input" type="text" maxlength="18" placeholder="Your name" aria-label="Your display name" />
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <div class="setting-title">Buddy Name</div>
+            <div class="setting-sub">Personalize your vitality buddy</div>
+          </div>
+          <input id="petNameInput" class="inline-text-input" type="text" maxlength="16" placeholder="Pulse" aria-label="Buddy name" />
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <div class="setting-title">Actual Age</div>
+            <div class="setting-sub">Sets fair targets for your age bracket</div>
+          </div>
+          <div class="age-stepper">
+            <button type="button" class="stepper-btn" id="profileAgeDecBtn" aria-label="Decrease age">−</button>
+            <input id="profileAgeInput" type="number" inputmode="numeric" min="18" max="95" value="41" aria-label="Actual age" />
+            <button type="button" class="stepper-btn" id="profileAgeIncBtn" aria-label="Increase age">+</button>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <div class="setting-title">Hide My Age on Shares 🔒</div>
+            <div class="setting-sub">Only share your AgeDrop (e.g. -6 yrs) — never your real age</div>
+          </div>
+          <div class="toggle on" id="hideAgeToggle" role="switch" aria-checked="true" aria-label="Hide my age when sharing" tabindex="0"></div>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <div class="setting-title">Warm White Theme</div>
+            <div class="setting-sub">Crisp light view (turn off for Dark Mode)</div>
+          </div>
+          <div class="toggle on" id="themeToggle" role="switch" aria-checked="true" aria-label="Toggle warm white theme" tabindex="0"></div>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <div class="setting-title">UAE Heat Mode</div>
+            <div class="setting-sub">Swaps outdoor cardio &amp; quests to indoor AC options</div>
+          </div>
+          <div class="toggle" id="heatModeToggle" role="switch" aria-checked="false" aria-label="Toggle UAE Heat Mode" tabindex="0"></div>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <div class="setting-title">How AgeDrop Works</div>
+            <div class="setting-sub">Re-open the quick 3-step guide</div>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" id="openGuideFromProfileBtn">View Guide</button>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <div class="setting-title">Download AgeDrop Card</div>
+            <div class="setting-sub">Exports a PNG for TikTok, Instagram &amp; Facebook</div>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="downloadPngBtn">Save PNG</button>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <div class="setting-title">Reset All Data</div>
+            <div class="setting-sub">Restores default tasks, quests, age, and benchmarks</div>
+          </div>
+          <button type="button" class="btn btn-danger btn-sm" id="resetDataBtn">Reset</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title" style="margin-bottom: 6px;">About AgeDrop</div>
+        <p style="font-size: 0.84rem; color: var(--muted); line-height: 1.55;">
+          <strong style="color: var(--text);">Keep your buddy alive. Drop your exercise age.</strong> AgeDrop is a daily vitality and habit companion built around the four pillars of functional longevity: Cardio Reserve, Strength, Mobility &amp; Balance, and Recovery Habits. Your profile and benchmarks stay synced privately to your account when signed in. Scores are for personal motivation only and are not medical advice or diagnosis.
+        </p>
+      </div>
+
+      <!-- Collapsed Mood & Duel Sandbox (for testing/showcasing buddy states) -->
+      <details class="demo-drawer">
+        <summary>
+          <span>Buddy Mood Preview &amp; Duel Sandbox</span>
+          <span>▾</span>
+        </summary>
+        <div class="demo-drawer-body">
+          <div class="state-pills-row">
+            <button type="button" class="btn btn-ghost btn-sm" id="demoCriticalBtn">Critical</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="demoTiredBtn">Tired</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="demoSteadyBtn">Steady</button>
+            <button type="button" class="btn btn-primary btn-sm" id="demoThrivingBtn">Thriving</button>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-danger btn-sm" id="skipDemoBtn">Simulate Skip 3 Days</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="previewDuelBtn">⚔️ Preview Friend Duel</button>
+          </div>
+        </div>
+      </details>
+    </section>
+  </main>
+
+  <!-- Fixed Bottom Navigation Bar -->
+  <nav class="bottom-nav" aria-label="Main navigation">
+    <button type="button" class="nav-btn active" data-tab="daily">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="4"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      <span>Daily</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="benchmarks">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      <span>Benchmarks</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="badges">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
+      <span>Share</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="profile">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/></svg>
+      <span>Profile</span>
+    </button>
+  </nav>
+
+  <!-- Reusable Bottom-Sheet Modal -->
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div class="modal-title" id="modalTitle">Guided Test</div>
+        <button type="button" class="icon-btn" id="closeModalBtn" aria-label="Close modal">✕</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- Hidden Canvas for Viral Story & Feed PNG Export -->
+  <canvas id="exportCanvas" width="1080" height="1920" style="display: none;"></canvas>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

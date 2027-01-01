@@ -1,0 +1,98 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private per-user AgeDrop profile, cute avatar selection, daily vitality habits, streak, and age-fair benchmarks.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "description": "Owner Firebase Auth UID (immutable)" },
+        "displayName": { "type": "string", "maxLength": 40 },
+        "petName": { "type": "string", "maxLength": 24 },
+        "avatarId": { "type": "string", "pattern": "^(pulse|mochi|pebble|pip|boba)$" },
+        "xp": { "type": "number" },
+        "age": { "type": "number" },
+        "streak": { "type": "number" },
+        "restShields": { "type": "number" },
+        "heatMode": { "type": "boolean" },
+        "lightMode": { "type": "boolean" },
+        "hideAgeOnShare": { "type": "boolean" },
+        "shareFormat": { "type": "string", "pattern": "^(story|feed)$" },
+        "welcomeDismissed": { "type": "boolean" },
+        "onboarded": { "type": "boolean" },
+        "weekHistory": { "type": "array", "description": "7-day activity booleans" },
+        "tasks": { "type": "array", "description": "4 core daily habit state objects" },
+        "activeQuestIndices": { "type": "array", "description": "3 active overdrive quest indices" },
+        "questCursor": { "type": "number" },
+        "bench": { "type": "object", "description": "Private fitness benchmark metrics" },
+        "createdAt": { "type": "string", "description": "Firestore timestamp (immutable)" },
+        "updatedAt": { "type": "string", "description": "Firestore timestamp" }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "petName",
+        "avatarId",
+        "xp",
+        "age",
+        "streak",
+        "restShields",
+        "heatMode",
+        "lightMode",
+        "hideAgeOnShare",
+        "shareFormat",
+        "welcomeDismissed",
+        "onboarded",
+        "weekHistory",
+        "tasks",
+        "activeQuestIndices",
+        "questCursor",
+        "bench",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CustomTask": {
+      "title": "CustomTask",
+      "description": "User-created repeatable custom workout or wellness quest.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "description": "Owner Firebase Auth UID (immutable)" },
+        "title": { "type": "string", "maxLength": 60 },
+        "cat": { "type": "string", "pattern": "^(Cardio|Strength|Mobility|Habits)$" },
+        "xp": { "type": "number" },
+        "count": { "type": "number" },
+        "createdAt": { "type": "string", "description": "Firestore timestamp (immutable)" },
+        "updatedAt": { "type": "string", "description": "Firestore timestamp" }
+      },
+      "required": ["ownerId", "title", "cat", "xp", "count", "createdAt", "updatedAt"]
+    },
+    "ActivityLog": {
+      "title": "ActivityLog",
+      "description": "Completed overdrive quest or custom task log entry for today's activity feed.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "description": "Owner Firebase Auth UID (immutable)" },
+        "title": { "type": "string", "maxLength": 80 },
+        "cat": { "type": "string", "pattern": "^(Cardio|Strength|Mobility|Habits)$" },
+        "xp": { "type": "number" },
+        "timeLabel": { "type": "string", "maxLength": 24 },
+        "createdAt": { "type": "string", "description": "Firestore timestamp (immutable)" }
+      },
+      "required": ["ownerId", "title", "cat", "xp", "timeLabel", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/profiles/{userId}": {
+      "schema": "UserProfile",
+      "description": "Owner-only private vitality profile, avatar selection, daily habits, and age-fair benchmarks."
+    },
+    "/customTasks/{taskId}": {
+      "schema": "CustomTask",
+      "description": "Owner-only repeatable custom quests queried by ownerId."
+    },
+    "/activityLogs/{logId}": {
+      "schema": "ActivityLog",
+      "description": "Owner-only completed overdrive quest log queried by ownerId."
+    }
+  }
+}
